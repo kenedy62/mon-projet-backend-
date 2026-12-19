@@ -1,12 +1,13 @@
 const multer = require('multer');
 
-// Stockage temporaire en mémoire (nécessaire pour envoyer le buffer à ImageKit)
 const storage = multer.memoryStorage();
 
+// .any() accepte le fichier quel que soit le nom du champ ('image', 'imageUrl', etc.)
 module.exports = multer({ 
     storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 } // Limite à 10 Mo
-}).single('imageUrl');
+    limits: { fileSize: 10 * 1024 * 1024 }
+}).any();
+
 
 
 
