@@ -118,15 +118,16 @@ exports.createThing = async (req, res, next) => {
         let imageFileId = '';
 
         // Envoi vers ImageKit si un fichier est présent
-        if (req.file) {
-            const uploadResponse = await imagekit.upload({
-                file: req.file.buffer,
-                fileName: `${Date.now()}_${req.file.originalname}`,
-                folder: '/chermical-produits'
-            });
-            imageUrl = uploadResponse.url;
-            imageFileId = uploadResponse.fileId; // Utile pour supprimer l'image plus tard
-        }
+     const file = req.file || (req.files && req.files[0]);
+            if (file) {
+                const uploadResponse = await imagekit.upload({
+                    file: file.buffer,
+                    fileName: `${Date.now()}_${file.originalname}`,
+                    folder: '/chermical-produits'
+                });
+                imageUrl = uploadResponse.url;
+                imageFileId = uploadResponse.fileId;
+            }
 
         const thing = new Thing({
             ...thingObject,
