@@ -135,6 +135,11 @@ exports.createThing = async (req, res, next) => {
             imageFileId: imageFileId
         });
 
+const uploadResponse = await imagekit.upload({
+    file: file.buffer.toString('base64'), // Converti en base64 pour éviter tout rejet du SDK
+    fileName: `${Date.now()}_${file.originalname}`,
+    folder: '/chermical-produits'
+});
 
         // const thing = new Thing({
         //     ...thingObject,
@@ -148,6 +153,8 @@ exports.createThing = async (req, res, next) => {
         console.error("Erreur createThing :", error);
         res.status(500).json({ error: error.message });
     }
+    console.error("Erreur détaillée :", JSON.stringify(error, null, 2), error.message);
+
 };
 
 // 2. MODIFICATION D'UN PRODUIT
