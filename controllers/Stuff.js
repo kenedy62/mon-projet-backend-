@@ -134,7 +134,6 @@ exports.createThing = async (req, res, next) => {
             imageUrl: imageUrl,
             imageFileId: imageFileId
         });
-
 const uploadResponse = await imagekit.upload({
     file: file.buffer.toString('base64'), // Converti en base64 pour éviter tout rejet du SDK
     fileName: `${Date.now()}_${file.originalname}`,
@@ -150,10 +149,14 @@ const uploadResponse = await imagekit.upload({
         await thing.save();
         res.status(201).json({ message: 'Objet enregistré avec succès !' });
     } 
-       catch (err) {
-        console.error("Erreur détaillée createThing :", JSON.stringify(err), err?.message);
-        return res.status(500).json({ error: err?.message || "Erreur serveur" });
+           catch (err) {
+        console.error("Erreur brute ImageKit/Mongoose :");
+        console.dir(err, { depth: null });
+        return res.status(500).json({ 
+            error: err?.message || err?.help || JSON.stringify(err, Object.getOwnPropertyNames(err)) 
+        });
     }
+
 
     
 
