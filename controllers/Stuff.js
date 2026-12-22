@@ -107,6 +107,7 @@ const cleanMalformedArray = (input) => {
 // 1. CRÉATION D'UN PRODUIT
 exports.createThing = async (req, res, next) => {
     try {
+        console.log("1. Début createThing - body :", req.body);
         let thingObject = { ...req.body };
 
         if (thingObject.ingredient) thingObject.ingredient = cleanMalformedArray(thingObject.ingredient);
@@ -117,50 +118,40 @@ exports.createThing = async (req, res, next) => {
         let imageUrl = '';
         let imageFileId = '';
 
-        // Envoi vers ImageKit si un fichier est présent
-     const file = req.file || (req.files && req.files[0]);
-            if (file) {
-                const uploadResponse = await imagekit.upload({
-                    file: file.buffer,
-                    fileName: `${Date.now()}_${file.originalname}`,
-                    folder: '/chermical-produits'
-                });
-                imageUrl = uploadResponse.url;
-                imageFileId = uploadResponse.fileId;
-            }
-            const thing = new Thing({
+        const file = req.file || (req.files && req.files[0]);
+        console.log("2. Fichier détecté :", file ? { name: file.originalname, size: file.size, mimetype: file.mimetype } : "AUCUN");
+
+        if (file) {
+            console.log("3. Envoi vers ImageKit en cours...");
+            const uploadResponse = await imagekit.upload({
+                file: file.buffer.toString('base64'),
+                fileName: `${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`,
+                folder: '/chermical-produits'
+            });
+            console.log("4. Succès ImageKit :", uploadResponse.url);
+            imageUrl = uploadResponse.url;
+            imageFileId = uploadResponse.fileId;
+        }
+
+        console.log("5. Sauvegarde dans MongoDB...");
+        const thing = new Thing({
             ...thingObject,
-           userId: req.auth?.userId || "admin", // <-- Indispensable car required: true dans models/Thing.js
+            userId: req.auth?.userId || thingObject.userId || "admin",
             imageUrl: imageUrl,
             imageFileId: imageFileId
         });
-const uploadResponse = await imagekit.upload({
-    file: file.buffer.toString('base64'), // Converti en base64 pour éviter tout rejet du SDK
-    fileName: `${Date.now()}_${file.originalname}`,
-    folder: '/chermical-produits'
-});
-
-        // const thing = new Thing({
-        //     ...thingObject,
-        //     imageUrl: imageUrl,
-        //     imageFileId: imageFileId
-        // });
 
         await thing.save();
+        console.log("6. Produit enregistré avec succès !");
         res.status(201).json({ message: 'Objet enregistré avec succès !' });
-    } 
-           catch (err) {
-        console.error("Erreur brute ImageKit/Mongoose :");
-        console.dir(err, { depth: null });
+    } catch (err) {
+        console.error("Erreur brute ImageKit/Mongoose :", Object.prototype.toString.call(err), util.inspect(err, { showHidden: true, depth: null }));
         return res.status(500).json({ 
-            error: err?.message || err?.help || JSON.stringify(err, Object.getOwnPropertyNames(err)) 
+            error: err?.message || err?.help || "Erreur serveur lors de l'enregistrement" 
         });
     }
-
-
-    
-
 };
+
 
 // 2. MODIFICATION D'UN PRODUIT
 exports.modifyThing = async (req, res, next) => {
