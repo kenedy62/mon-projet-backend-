@@ -128,12 +128,19 @@ exports.createThing = async (req, res, next) => {
                 imageUrl = uploadResponse.url;
                 imageFileId = uploadResponse.fileId;
             }
-
-        const thing = new Thing({
+            const thing = new Thing({
             ...thingObject,
+            userId: req.auth.userId, // <-- Indispensable car required: true dans models/Thing.js
             imageUrl: imageUrl,
             imageFileId: imageFileId
         });
+
+
+        // const thing = new Thing({
+        //     ...thingObject,
+        //     imageUrl: imageUrl,
+        //     imageFileId: imageFileId
+        // });
 
         await thing.save();
         res.status(201).json({ message: 'Objet enregistré avec succès !' });
