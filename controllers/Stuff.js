@@ -130,7 +130,7 @@ exports.createThing = async (req, res, next) => {
             }
             const thing = new Thing({
             ...thingObject,
-            userId: req.auth.userId, // <-- Indispensable car required: true dans models/Thing.js
+           userId: req.auth?.userId || "admin", // <-- Indispensable car required: true dans models/Thing.js
             imageUrl: imageUrl,
             imageFileId: imageFileId
         });
