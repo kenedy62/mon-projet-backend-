@@ -150,12 +150,12 @@ const uploadResponse = await imagekit.upload({
         await thing.save();
         res.status(201).json({ message: 'Objet enregistré avec succès !' });
     } 
-    catch (err) {
-        console.error("Erreur createThing :", err?.message || err);
-        res.status(500).json({ error: err?.message || "Erreur serveur lors de la création" });
+       catch (err) {
+        console.error("Erreur détaillée createThing :", JSON.stringify(err), err?.message);
+        return res.status(500).json({ error: err?.message || "Erreur serveur" });
     }
 
-    console.error("Erreur détaillée :", JSON.stringify(error, null, 2), error.message);
+    
 
 };
 
