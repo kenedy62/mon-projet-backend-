@@ -5,7 +5,6 @@ async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg',
     }
 
     const formData = new FormData();
-    // Envoi sous forme de Blob binaire propre
     const fileBlob = new Blob([fileBuffer], { type: mimetype });
     formData.append('file', fileBlob, fileName);
     formData.append('fileName', fileName);
@@ -50,3 +49,4 @@ async function deleteFromImageKit(fileId) {
 }
 
 module.exports = { uploadToImageKit, deleteFromImageKit };
+
