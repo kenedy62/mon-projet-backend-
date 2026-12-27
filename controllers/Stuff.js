@@ -121,10 +121,10 @@ exports.createThing = async (req, res, next) => {
         const file = req.file || (req.files && req.files[0]);
         console.log("2. Fichier détecté :", file ? { name: file.originalname, size: file.size, mimetype: file.mimetype } : "AUCUN");
 
-        if (file) {
+               if (file) {
             console.log("3. Envoi vers ImageKit en cours...");
-            const uploadResponse = await imagekit.upload({
-                file: file.buffer.toString('base64'),
+            const uploadResponse = await uploadToImageKit({
+                fileBuffer: file.buffer,
                 fileName: `${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`,
                 folder: '/chermical-produits'
             });
