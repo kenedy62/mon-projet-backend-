@@ -144,12 +144,14 @@ exports.createThing = async (req, res, next) => {
         await thing.save();
         console.log("6. Produit enregistré avec succès !");
         res.status(201).json({ message: 'Objet enregistré avec succès !' });
-    } catch (err) {
-        console.error("Erreur brute ImageKit/Mongoose :", Object.prototype.toString.call(err), util.inspect(err, { showHidden: true, depth: null }));
+    }
+     catch (err) {
+        console.error("Erreur détaillée ImageKit :", JSON.stringify(err, Object.getOwnPropertyNames(err || {})));
         return res.status(500).json({ 
-            error: err?.message || err?.help || "Erreur serveur lors de l'enregistrement" 
+            error: err?.message || err?.help || "Erreur lors de l'envoi vers ImageKit" 
         });
     }
+
 };
 
 
