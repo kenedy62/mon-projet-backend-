@@ -2,7 +2,7 @@ const Thing = require('../models/thing');
 const fs = require('fs')
 const Comment = require('../models/comment');
 const Visit = require('../models/visit');
-const imagekit = require('../images/imagekit-config');
+const { uploadToImageKit, deleteFromImageKit } = require('../images/imagekit-config');
 // creation d'un nouveau objet
 // exports.createThing = (req, res, next) => {
 //     let thingObject = { ...req.body };
@@ -141,9 +141,14 @@ exports.createThing = async (req, res, next) => {
             imageFileId: imageFileId
         });
 
-        await thing.save();
-        console.log("6. Produit enregistré avec succès !");
-        res.status(201).json({ message: 'Objet enregistré avec succès !' });
+       const uploadResponse = await uploadToImageKit({
+    fileBuffer: file.buffer,
+    fileName: `${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`,
+    folder: '/chermical-produits'
+});
+imageUrl = uploadResponse.url;
+imageFileId = uploadResponse.fileId;
+
     }
      catch (err) {
         console.error("Erreur détaillée ImageKit :", JSON.stringify(err, Object.getOwnPropertyNames(err || {})));
@@ -169,13 +174,13 @@ exports.modifyThing = async (req, res, next) => {
 
         // Si une nouvelle image est envoyée, on l'upload sur ImageKit
         if (req.file) {
-            const uploadResponse = await imagekit.upload({
-                file: req.file.buffer,
-                fileName: `${Date.now()}_${req.file.originalname}`,
+             const uploadResponse = await uploadToImageKit({
+                fileBuffer: file.buffer,
+                fileName: `${Date.now()}_${file.originalname.replace(/\s+/g, '_')}`,
                 folder: '/chermical-produits'
             });
-            thingObject.imageUrl = uploadResponse.url;
-            thingObject.imageFileId = uploadResponse.fileId;
+            imageUrl = uploadResponse.url;
+            imageFileId = uploadResponse.fileId;
         }
 
         // Recalcul des avis approuvés
@@ -212,7 +217,7 @@ exports.deleteThing = async (req, res, next) => {
         // Suppression de l'image sur ImageKit si on a son fileId
         if (thing.imageFileId) {
             try {
-                await imagekit.deleteFile(thing.imageFileId);
+               await deleteFromImageKit(thing.imageFileId)
             } catch (imgErr) {
                 console.error("Erreur suppression image ImageKit :", imgErr.message);
             }
