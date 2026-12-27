@@ -5,8 +5,7 @@ async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg',
     }
 
     const formData = new FormData();
-    const fileBlob = new Blob([fileBuffer], { type: mimetype });
-    formData.append('file', fileBlob, fileName);
+    formData.append('file', fileBuffer.toString('base64'));
     formData.append('fileName', fileName);
     formData.append('folder', folder);
 
@@ -16,7 +15,9 @@ async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg',
     const response = await fetch(uploadUrl, {
         method: 'POST',
         headers: {
-            Authorization: authHeader
+            'Authorization': authHeader,
+            'User-Agent': 'Mozilla/5.0 (compatible; NodeJS-Backend/1.0)',
+            'Accept': 'application/json'
         },
         body: formData
     });
@@ -30,7 +31,7 @@ async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg',
     }
 
     if (!response.ok) {
-        throw new Error(`HTTP ${response.status} (${response.statusText}) - ${data.message || rawText || 'Réponse vide'}`);
+        throw new Error(`HTTP ${response.status} (KeyLen:${privateKey.length}) - ${data.message || rawText || 'Réponse vide'}`);
     }
 
     return data;
@@ -45,7 +46,8 @@ async function deleteFromImageKit(fileId) {
     await fetch(deleteUrl, {
         method: 'DELETE',
         headers: {
-            Authorization: authHeader
+            'Authorization': authHeader,
+            'User-Agent': 'Mozilla/5.0 (compatible; NodeJS-Backend/1.0)'
         }
     });
 }
