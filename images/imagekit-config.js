@@ -1,17 +1,19 @@
-async function uploadToImageKit({ fileBuffer, fileName, folder = '/chermical-produits' }) {
-    const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
+async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg', folder = '/chermical-produits' }) {
+    const privateKey = (process.env.IMAGEKIT_PRIVATE_KEY || '').trim();
     if (!privateKey) {
         throw new Error("IMAGEKIT_PRIVATE_KEY manquante dans l'environnement.");
     }
 
     const formData = new FormData();
-    formData.append('file', fileBuffer.toString('base64'));
+    // Envoi sous forme de Blob binaire propre
+    const fileBlob = new Blob([fileBuffer], { type: mimetype });
+    formData.append('file', fileBlob, fileName);
     formData.append('fileName', fileName);
     formData.append('folder', folder);
 
     const authHeader = 'Basic ' + Buffer.from(privateKey + ':').toString('base64');
 
-    const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+    const response = await fetch('https://imagekit.io', {
         method: 'POST',
         headers: {
             Authorization: authHeader
@@ -19,18 +21,24 @@ async function uploadToImageKit({ fileBuffer, fileName, folder = '/chermical-pro
         body: formData
     });
 
-    const data = await response.json();
-
-    if (!response.ok) {
-        throw new Error(data.message || `Erreur HTTP ImageKit ${response.status}`);
+    const rawText = await response.text();
+    let data = {};
+    try {
+        data = rawText ? JSON.parse(rawText) : {};
+    } catch (e) {
+        data = { rawText };
     }
 
-    return data; // Contient data.url et data.fileId
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status} (${response.statusText}) - ${data.message || rawText || 'Réponse vide'}`);
+    }
+
+    return data;
 }
 
 async function deleteFromImageKit(fileId) {
     if (!fileId) return;
-    const privateKey = process.env.IMAGEKIT_PRIVATE_KEY;
+    const privateKey = (process.env.IMAGEKIT_PRIVATE_KEY || '').trim();
     const authHeader = 'Basic ' + Buffer.from(privateKey + ':').toString('base64');
 
     await fetch(`https://imagekit.io{fileId}`, {
