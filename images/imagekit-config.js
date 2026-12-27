@@ -12,7 +12,8 @@ async function uploadToImageKit({ fileBuffer, fileName, mimetype = 'image/jpeg',
 
     const authHeader = 'Basic ' + Buffer.from(privateKey + ':').toString('base64');
 
-    const response = await fetch('https://imagekit.io', {
+    const uploadUrl = 'https://' + 'upload.imagekit.io/api/v1/files/upload';
+    const response = await fetch(uploadUrl, {
         method: 'POST',
         headers: {
             Authorization: authHeader
@@ -40,7 +41,8 @@ async function deleteFromImageKit(fileId) {
     const privateKey = (process.env.IMAGEKIT_PRIVATE_KEY || '').trim();
     const authHeader = 'Basic ' + Buffer.from(privateKey + ':').toString('base64');
 
-    await fetch(`https://imagekit.io{fileId}`, {
+    const deleteUrl = 'https://' + `api.imagekit.io/v1/files/${fileId}`;
+    await fetch(deleteUrl, {
         method: 'DELETE',
         headers: {
             Authorization: authHeader
@@ -49,4 +51,3 @@ async function deleteFromImageKit(fileId) {
 }
 
 module.exports = { uploadToImageKit, deleteFromImageKit };
-
